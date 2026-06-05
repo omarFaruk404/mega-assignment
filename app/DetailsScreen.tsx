@@ -6,20 +6,21 @@ import { Meal } from './types';
 interface DetailsScreenProps {
   goBack: () => void;
   meal: Meal | null;
+  favorites: Meal[];
+  toggleFavorite: (meal: Meal) => void;
 }
 
-export default function DetailsScreen({ goBack, meal }: DetailsScreenProps) {
+export default function DetailsScreen({ goBack, meal, favorites, toggleFavorite }: DetailsScreenProps) {
   const [servings, setServings] = useState<number>(1);
-
   const fallbackImg = 'https://images.unsplash.com/photo-1600891964092-4316c288032e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';
+
+  // Check if current meal is in favorites
+  const isFav = meal ? favorites.some((fav) => fav.id === meal.id) : false;
 
   return (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
-        <Image 
-          source={{ uri: meal?.img || fallbackImg }} 
-          style={styles.mainImg} 
-        />
+        <Image source={{ uri: meal?.img || fallbackImg }} style={styles.mainImg} />
         <TouchableOpacity style={styles.backBtn} onPress={goBack}>
           <Ionicons name="chevron-back" size={24} color="#000" />
         </TouchableOpacity>
@@ -65,17 +66,12 @@ export default function DetailsScreen({ goBack, meal }: DetailsScreenProps) {
           </View>
 
           <View style={styles.ingredientItem}>
-            <View style={styles.ingredientImgPlaceholder}>
-                <Text style={styles.emojiText}>🥩</Text>
-            </View>
-            <Text style={styles.ingredientName}>Beef</Text>
+            <View style={styles.ingredientImgPlaceholder}><Text style={styles.emojiText}>🥩</Text></View>
+            <Text style={styles.ingredientName}>Main Ingredient</Text>
             <Text style={styles.ingredientWeight}>{400 * servings}.0gm</Text>
           </View>
-          
           <View style={styles.ingredientItem}>
-            <View style={styles.ingredientImgPlaceholder}>
-                <Text style={styles.emojiText}>🥗</Text>
-            </View>
+            <View style={styles.ingredientImgPlaceholder}><Text style={styles.emojiText}>🥗</Text></View>
             <Text style={styles.ingredientName}>Vegetables</Text>
             <Text style={styles.ingredientWeight}>{100 * servings}.0gm</Text>
           </View>
@@ -85,8 +81,11 @@ export default function DetailsScreen({ goBack, meal }: DetailsScreenProps) {
           <TouchableOpacity style={styles.startBtn}>
             <Text style={styles.startBtnText}>Start Cooking</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.favBottomBtn}>
-            <Ionicons name="heart-outline" size={24} color="#000" />
+          <TouchableOpacity 
+            style={[styles.favBottomBtn, isFav && { borderColor: '#FF4D4D' }]} 
+            onPress={() => meal && toggleFavorite(meal)}
+          >
+            <Ionicons name={isFav ? "heart" : "heart-outline"} size={24} color={isFav ? "#FF4D4D" : "#000"} />
           </TouchableOpacity>
         </View>
       </View>

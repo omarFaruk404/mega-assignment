@@ -2,28 +2,63 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import DetailsScreen from './DetailsScreen';
-import FavoritesScreen from './FavouritesScreen';
+import FavoritesScreen from './FavoritesScreen';
 import HomeScreen from './HomeScreen';
 import { Meal, ScreenType } from './types';
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('Home');
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
+  
+  // --- NEW: Global state for favorites ---
+  const [favorites, setFavorites] = useState<Meal[]>([]);
 
   const navigate = (screen: ScreenType, params: Meal | null = null) => {
     setCurrentScreen(screen);
     if (params) setSelectedMeal(params);
   };
 
+  // --- NEW: Toggle function to add/remove favorites ---
+  const toggleFavorite = (meal: Meal) => {
+    setFavorites((prevFavorites) => {
+      const isAlreadyFavorite = prevFavorites.some((fav) => fav.id === meal.id);
+      if (isAlreadyFavorite) {
+        // Remove from favorites
+        return prevFavorites.filter((fav) => fav.id !== meal.id);
+      } else {
+        // Add to favorites
+        return [...prevFavorites, meal];
+      }
+    });
+  };
+
   const renderScreen = () => {
     switch (currentScreen) {
       case 'Details':
-        return <DetailsScreen goBack={() => navigate('Home')} meal={selectedMeal} />;
+        return (
+          <DetailsScreen 
+            goBack={() => navigate('Home')} 
+            meal={selectedMeal} 
+            favorites={favorites}
+            toggleFavorite={toggleFavorite}
+          />
+        );
       case 'Favorites':
-        return <FavoritesScreen />;
+        return (
+          <FavoritesScreen 
+            favorites={favorites} 
+            toggleFavorite={toggleFavorite} 
+          />
+        );
       case 'Home':
       default:
-        return <HomeScreen onNavigate={navigate} />;
+        return (
+          <HomeScreen 
+            onNavigate={navigate} 
+            favorites={favorites}
+            toggleFavorite={toggleFavorite}
+          />
+        );
     }
   };
 
@@ -40,7 +75,11 @@ export default function App() {
             <Text style={[styles.navText, currentScreen === 'Home' && styles.navTextActive]}>Home</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.navItem} onPress={() => navigate('Favorites')}>
-            <Ionicons name="heart-outline" size={24} color={currentScreen === 'Favorites' ? '#4A7B8C' : '#A0A0A0'} />
+            <View>
+              <Ionicons name={currentScreen === 'Favorites' ? "heart" : "heart-outline"} size={24} color={currentScreen === 'Favorites' ? '#4A7B8C' : '#A0A0A0'} />
+              {/* Optional Notification Dot for Favorites */}
+              {favorites.length > 0 && <View style={styles.badge} />}
+            </View>
             <Text style={[styles.navText, currentScreen === 'Favorites' && styles.navTextActive]}>Favorites</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.navItem}>
@@ -58,37 +97,15 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F7FA',
-  },
-  content: {
-    flex: 1,
-  },
+  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  content: { flex: 1 },
   bottomNav: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 15,
-    paddingHorizontal: 30,
-    backgroundColor: '#FFF',
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 5,
+    flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 15, paddingHorizontal: 30,
+    backgroundColor: '#FFF', borderTopLeftRadius: 30, borderTopRightRadius: 30,
+    shadowColor: '#000', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 5,
   },
-  navItem: {
-    alignItems: 'center',
-  },
-  navText: {
-    fontSize: 10,
-    color: '#A0A0A0',
-    marginTop: 4,
-  },
-  navTextActive: {
-    color: '#4A7B8C',
-    fontWeight: 'bold',
-  }
+  navItem: { alignItems: 'center' },
+  navText: { fontSize: 10, color: '#A0A0A0', marginTop: 4 },
+  navTextActive: { color: '#4A7B8C', fontWeight: 'bold' },
+  badge: { position: 'absolute', top: -2, right: -2, width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF4D4D' }
 });

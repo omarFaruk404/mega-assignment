@@ -5,17 +5,28 @@ import { Meal, ScreenType } from './types';
 
 interface HomeScreenProps {
   onNavigate: (screen: ScreenType, params: Meal) => void;
+  favorites: Meal[];
+  toggleFavorite: (meal: Meal) => void;
 }
 
-export default function HomeScreen({ onNavigate }: HomeScreenProps) {
+export default function HomeScreen({ onNavigate, favorites, toggleFavorite }: HomeScreenProps) {
   const [activeCategory, setActiveCategory] = useState<string>('Dinner');
 
   const categories: string[] = ['All', 'Dinner', 'Lunch', 'Breakfast'];
   
+  // --- NEW: Added more meals ---
   const recipes: Meal[] = [
-    { id: 1, name: 'Mexican Pizza', cal: '140 Cal', time: '25 Min', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
-    { id: 2, name: 'Beef Steak', cal: '140 Cal', time: '25 Min', img: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
+    { id: 1, name: 'Mexican Pizza', cal: '140 Cal', time: '25 Min', category: 'Dinner', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
+    { id: 2, name: 'Beef Steak', cal: '320 Cal', time: '45 Min', category: 'Dinner', img: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
+    { id: 3, name: 'Avocado Toast', cal: '180 Cal', time: '10 Min', category: 'Breakfast', img: 'https://images.unsplash.com/photo-1588137378633-beaaf11c50e2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
+    { id: 4, name: 'Grilled Salmon', cal: '250 Cal', time: '30 Min', category: 'Lunch', img: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
+    { id: 5, name: 'Pancakes', cal: '400 Cal', time: '20 Min', category: 'Breakfast', img: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
+    { id: 6, name: 'Caesar Salad', cal: '120 Cal', time: '15 Min', category: 'Lunch', img: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
   ];
+
+  const filteredRecipes = activeCategory === 'All' 
+    ? recipes 
+    : recipes.filter(recipe => recipe.category === activeCategory);
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -28,11 +39,7 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
 
       <View style={styles.searchContainer}>
         <Ionicons name="search-outline" size={20} color="#A0A0A0" />
-        <TextInput 
-          placeholder="Search any recipes" 
-          style={styles.searchInput}
-          placeholderTextColor="#A0A0A0"
-        />
+        <TextInput placeholder="Search any recipes" style={styles.searchInput} placeholderTextColor="#A0A0A0" />
       </View>
 
       <View style={styles.banner}>
@@ -42,21 +49,14 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
             <Text style={styles.exploreBtnText}>Explore</Text>
           </TouchableOpacity>
         </View>
-        <Image 
-          source={{ uri: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=60' }} 
-          style={styles.bannerImg} 
-        />
+        <Image source={{ uri: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=60' }} style={styles.bannerImg} />
       </View>
 
       <Text style={styles.sectionTitleCenter}>Categories</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
         <View style={styles.categoryContainer}>
           {categories.map((cat) => (
-            <TouchableOpacity 
-              key={cat} 
-              style={[styles.categoryPill, activeCategory === cat && styles.categoryPillActive]}
-              onPress={() => setActiveCategory(cat)}
-            >
+            <TouchableOpacity key={cat} style={[styles.categoryPill, activeCategory === cat && styles.categoryPillActive]} onPress={() => setActiveCategory(cat)}>
               <Text style={[styles.categoryText, activeCategory === cat && styles.categoryTextActive]}>{cat}</Text>
             </TouchableOpacity>
           ))}
@@ -72,26 +72,30 @@ export default function HomeScreen({ onNavigate }: HomeScreenProps) {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={styles.recipeContainer}>
-          {recipes.map((recipe) => (
-            <TouchableOpacity 
-              key={recipe.id} 
-              style={styles.recipeCard}
-              onPress={() => onNavigate('Details', recipe)}
-            >
-              <Image source={{ uri: recipe.img }} style={styles.recipeImg} />
-              <TouchableOpacity style={styles.favoriteBtn}>
-                <Ionicons name="heart-outline" size={20} color="#000" />
+          {filteredRecipes.map((recipe) => {
+            const isFav = favorites.some((fav) => fav.id === recipe.id);
+
+            return (
+              <TouchableOpacity key={recipe.id} style={styles.recipeCard} onPress={() => onNavigate('Details', recipe)}>
+                <Image source={{ uri: recipe.img }} style={styles.recipeImg} />
+                <TouchableOpacity 
+                  style={styles.favoriteBtn} 
+                  onPress={() => toggleFavorite(recipe)}
+                >
+                  {/* Heart changes color if favorited */}
+                  <Ionicons name={isFav ? "heart" : "heart-outline"} size={20} color={isFav ? "#FF4D4D" : "#000"} />
+                </TouchableOpacity>
+                <Text style={styles.recipeName}>{recipe.name}</Text>
+                <View style={styles.recipeStats}>
+                  <Ionicons name="flash-outline" size={14} color="#A0A0A0" />
+                  <Text style={styles.statsText}>{recipe.cal}</Text>
+                  <Text style={styles.statsDot}> • </Text>
+                  <Ionicons name="time-outline" size={14} color="#A0A0A0" />
+                  <Text style={styles.statsText}>{recipe.time}</Text>
+                </View>
               </TouchableOpacity>
-              <Text style={styles.recipeName}>{recipe.name}</Text>
-              <View style={styles.recipeStats}>
-                <Ionicons name="flash-outline" size={14} color="#A0A0A0" />
-                <Text style={styles.statsText}>{recipe.cal}</Text>
-                <Text style={styles.statsDot}> • </Text>
-                <Ionicons name="time-outline" size={14} color="#A0A0A0" />
-                <Text style={styles.statsText}>{recipe.time}</Text>
-              </View>
-            </TouchableOpacity>
-          ))}
+            )
+          })}
         </View>
       </ScrollView>
     </ScrollView>
