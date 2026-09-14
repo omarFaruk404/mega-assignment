@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { initialWindowMetrics, SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import DetailsScreen from './DetailsScreen';
 import FavoritesScreen from './FavoritesScreen';
 import HomeScreen from './HomeScreen';
@@ -9,8 +11,7 @@ import { Meal, ScreenType } from './types';
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('Home');
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
-  
-  // --- NEW: Global state for favorites ---
+
   const [favorites, setFavorites] = useState<Meal[]>([]);
 
   const navigate = (screen: ScreenType, params: Meal | null = null) => {
@@ -18,7 +19,6 @@ export default function App() {
     if (params) setSelectedMeal(params);
   };
 
-  // --- NEW: Toggle function to add/remove favorites ---
   const toggleFavorite = (meal: Meal) => {
     setFavorites((prevFavorites) => {
       const isAlreadyFavorite = prevFavorites.some((fav) => fav.id === meal.id);
@@ -36,25 +36,25 @@ export default function App() {
     switch (currentScreen) {
       case 'Details':
         return (
-          <DetailsScreen 
-            goBack={() => navigate('Home')} 
-            meal={selectedMeal} 
+          <DetailsScreen
+            goBack={() => navigate('Home')}
+            meal={selectedMeal}
             favorites={favorites}
             toggleFavorite={toggleFavorite}
           />
         );
       case 'Favorites':
         return (
-          <FavoritesScreen 
-            favorites={favorites} 
-            toggleFavorite={toggleFavorite} 
+          <FavoritesScreen
+            favorites={favorites}
+            toggleFavorite={toggleFavorite}
           />
         );
       case 'Home':
       default:
         return (
-          <HomeScreen 
-            onNavigate={navigate} 
+          <HomeScreen
+            onNavigate={navigate}
             favorites={favorites}
             toggleFavorite={toggleFavorite}
           />
@@ -63,36 +63,39 @@ export default function App() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        {renderScreen()}
-      </View>
-      
-      {currentScreen !== 'Details' && (
-        <View style={styles.bottomNav}>
-          <TouchableOpacity style={styles.navItem} onPress={() => navigate('Home')}>
-            <Ionicons name="home" size={24} color={currentScreen === 'Home' ? '#4A7B8C' : '#A0A0A0'} />
-            <Text style={[styles.navText, currentScreen === 'Home' && styles.navTextActive]}>Home</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.navItem} onPress={() => navigate('Favorites')}>
-            <View>
-              <Ionicons name={currentScreen === 'Favorites' ? "heart" : "heart-outline"} size={24} color={currentScreen === 'Favorites' ? '#4A7B8C' : '#A0A0A0'} />
-              {/* Optional Notification Dot for Favorites */}
-              {favorites.length > 0 && <View style={styles.badge} />}
-            </View>
-            <Text style={[styles.navText, currentScreen === 'Favorites' && styles.navTextActive]}>Favorites</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.navItem}>
-            <Ionicons name="calendar-outline" size={24} color="#A0A0A0" />
-            <Text style={styles.navText}>Meal Plan</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.navItem}>
-            <Ionicons name="settings-outline" size={24} color="#A0A0A0" />
-            <Text style={styles.navText}>Settings</Text>
-          </TouchableOpacity>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <StatusBar style="dark" />
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.content}>
+          {renderScreen()}
         </View>
-      )}
-    </SafeAreaView>
+
+        {currentScreen !== 'Details' && (
+          <View style={styles.bottomNav}>
+            <TouchableOpacity style={styles.navItem} onPress={() => navigate('Home')}>
+              <Ionicons name="home" size={24} color={currentScreen === 'Home' ? '#4A7B8C' : '#A0A0A0'} />
+              <Text style={[styles.navText, currentScreen === 'Home' && styles.navTextActive]}>Home</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.navItem} onPress={() => navigate('Favorites')}>
+              <View>
+                <Ionicons name={currentScreen === 'Favorites' ? "heart" : "heart-outline"} size={24} color={currentScreen === 'Favorites' ? '#4A7B8C' : '#A0A0A0'} />
+                {/* Optional Notification Dot for Favorites */}
+                {favorites.length > 0 && <View style={styles.badge} />}
+              </View>
+              <Text style={[styles.navText, currentScreen === 'Favorites' && styles.navTextActive]}>Favorites</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.navItem}>
+              <Ionicons name="calendar-outline" size={24} color="#A0A0A0" />
+              <Text style={styles.navText}>Meal Plan</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.navItem}>
+              <Ionicons name="settings-outline" size={24} color="#A0A0A0" />
+              <Text style={styles.navText}>Settings</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 

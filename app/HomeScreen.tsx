@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Meal, ScreenType } from './types';
 
@@ -13,8 +13,7 @@ export default function HomeScreen({ onNavigate, favorites, toggleFavorite }: Ho
   const [activeCategory, setActiveCategory] = useState<string>('Dinner');
 
   const categories: string[] = ['All', 'Dinner', 'Lunch', 'Breakfast'];
-  
-  // --- NEW: Added more meals ---
+
   const recipes: Meal[] = [
     { id: 1, name: 'Mexican Pizza', cal: '140 Cal', time: '25 Min', category: 'Dinner', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
     { id: 2, name: 'Beef Steak', cal: '320 Cal', time: '45 Min', category: 'Dinner', img: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
@@ -24,8 +23,8 @@ export default function HomeScreen({ onNavigate, favorites, toggleFavorite }: Ho
     { id: 6, name: 'Caesar Salad', cal: '120 Cal', time: '15 Min', category: 'Lunch', img: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60' },
   ];
 
-  const filteredRecipes = activeCategory === 'All' 
-    ? recipes 
+  const filteredRecipes = activeCategory === 'All'
+    ? recipes
     : recipes.filter(recipe => recipe.category === activeCategory);
 
   return (
@@ -49,7 +48,7 @@ export default function HomeScreen({ onNavigate, favorites, toggleFavorite }: Ho
             <Text style={styles.exploreBtnText}>Explore</Text>
           </TouchableOpacity>
         </View>
-        <Image source={{ uri: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=60' }} style={styles.bannerImg} />
+        <Image source={{ uri: 'https://static.vecteezy.com/system/resources/thumbnails/059/250/275/small_2x/delicious-homemade-tacos-al-pastor-plated-with-fresh-toppings-and-lime-slices-for-a-vibrant-meal-experience-top-view-delicious-tacos-al-pastor-food-plate-on-a-transparent-background-free-png.png' }} style={styles.bannerImg} />
       </View>
 
       <Text style={styles.sectionTitleCenter}>Categories</Text>
@@ -78,8 +77,8 @@ export default function HomeScreen({ onNavigate, favorites, toggleFavorite }: Ho
             return (
               <TouchableOpacity key={recipe.id} style={styles.recipeCard} onPress={() => onNavigate('Details', recipe)}>
                 <Image source={{ uri: recipe.img }} style={styles.recipeImg} />
-                <TouchableOpacity 
-                  style={styles.favoriteBtn} 
+                <TouchableOpacity
+                  style={styles.favoriteBtn}
                   onPress={() => toggleFavorite(recipe)}
                 >
                   {/* Heart changes color if favorited */}
@@ -114,7 +113,7 @@ const styles = StyleSheet.create({
   bannerTitle: { color: '#FFF', fontSize: 18, fontWeight: 'bold', marginBottom: 15 },
   exploreBtn: { backgroundColor: '#FFF', paddingVertical: 8, paddingHorizontal: 20, borderRadius: 20, alignSelf: 'flex-start' },
   exploreBtnText: { color: '#000', fontWeight: 'bold', fontSize: 12 },
-  bannerImg: { width: 120, height: '100%', resizeMode: 'cover' },
+  bannerImg: { width: 120, height: '100%', resizeMode: 'contain' },
   sectionTitleCenter: { fontSize: 18, fontWeight: 'bold', textAlign: 'center', marginBottom: 15 },
   categoryScroll: { marginBottom: 25 },
   categoryContainer: { flexDirection: 'row', paddingRight: 20 },
